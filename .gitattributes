@@ -1,0 +1,20 @@
+# GitHub linguist: language bar must reflect project SOURCE, not reports or binaries.
+# perf-report/ and jar-out/ are build artifacts — mark them with multiple
+# attributes so they are excluded from language stats by all linguist paths.
+
+# ── Perf report directory (all HTML, JS, fonts, data files) ──
+# "linguist-generated=true" tells linguist to treat the whole thing as output,
+# skip counting entirely, and also hide it from code search.
+perf-report/**          linguist-generated=true
+perf-report/**          linguist-detectable=false
+perf-report/_shared/**  linguist-vendored
+
+# ── Jar / DLL binary artifacts ──
+jar-out/**              linguist-generated=true
+jar-out/**              linguist-detectable=false
+jar-out/**              binary
+
+# ── Project source (leave everything else alone) ──
+# java-source/     → Java
+# rust/native-lib/ → Rust (.rs, Cargo.toml is detected as TOML)
+# README.md        → Markdown
