@@ -1,19 +1,17 @@
-*.class
-*.jar
-*.pdb
-*.exe
-*.log
-*.tmp
-*.bin
+# Build artifacts — ignore local compiled outputs, but NOT jar-out/ deliverables
 target/
+build/
+out/
 __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 *.iml
-.gradle/
-build/
-out/
+*.log
+*.tmp
+
+# Compiled bytecode and Java IDE outputs — NOT the jar deliverables
+*.class
 *.orig
 *.bak

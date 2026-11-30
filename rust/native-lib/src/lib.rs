@@ -6,6 +6,7 @@ use jni::sys::{jbyteArray, jstring};
 
 use sha1::{Sha1, Digest};
 use sha2::Sha256;
+use std::io::Read;
 
 fn sha1_hash(data: &[u8]) -> [u8; 20] {
     let mut h = Sha1::new();
@@ -16,6 +17,21 @@ fn sha256_hash(data: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
     h.update(data);
     h.finalize().into()
+}
+
+/// Stream SHA-1 a file — 64KB buffer, same as Java's InputStream path.
+/// Avoids allocating the entire file in memory. Critical for 5–10MB files
+/// where std::fs::read + one-shot update is slower than 64KB streaming.
+fn sha1_hash_file(path: &str) -> Option<[u8; 20]> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut h = Sha1::new();
+    let mut buf = [0u8; 65536];
+    loop {
+        let n = file.read(&mut buf).ok()?;
+        if n == 0 { break; }
+        h.update(&buf[..n]);
+    }
+    Some(h.finalize().into())
 }
 fn hex(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len() * 2);
@@ -86,8 +102,7 @@ pub extern "C" fn Java_net_fabricmc_installer_util_Utils_rsSha1FileHex(
     path: JString,
 ) -> jstring {
     let p = match string_from_java(&mut env, &path) { Some(s) => s, None => return std::ptr::null_mut() };
-    let bytes = match std::fs::read(&p) { Ok(b) => b, Err(_) => return std::ptr::null_mut() };
-    let h = sha1_hash(&bytes);
+    let h = match sha1_hash_file(&p) { Some(h) => h, None => return std::ptr::null_mut() };
     env.new_string(hex(&h)).map(|s| s.as_raw()).unwrap_or(std::ptr::null_mut())
 }
 
